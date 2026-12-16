@@ -18,6 +18,8 @@ import type {
 
 export namespace ResearchBrief {
   export type PropertyKeys =
+    | 'briefVersion'
+    | 'canonicalTargetId'
     | 'confidenceLevel'
     | 'createdAt'
     | 'egressPermitted'
@@ -25,18 +27,31 @@ export namespace ResearchBrief {
     | 'executionMode'
     | 'generatedAt'
     | 'governanceStatus'
-    | 'isReviewed'
-    | 'prospectEntityId'
-    | 'researchDepth'
+    | 'ontologyVerificationState'
+    | 'painPointsIdentified'
+    | 'repositoryAnchorId'
+    | 'researchSummary'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly outreachDrafts: OutreachDraft.ObjectSet;
+    readonly informedDrafts: OutreachDraft.ObjectSet;
     readonly prospectRecord: $SingleLinkAccessor<ProspectRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'BriefVersion'
+     */
+    readonly briefVersion: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +97,27 @@ export namespace ResearchBrief {
     /**
      *   property status: active
      *
-     *   display name: 'IsReviewed'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isReviewed: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProspectEntityId'
+     *   display name: 'PainPointsIdentified'
      */
-    readonly prospectEntityId: $PropType['string'] | undefined;
+    readonly painPointsIdentified: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResearchDepth'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly researchDepth: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResearchSummary'
+     */
+    readonly researchSummary: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface ResearchBrief extends $ObjectTypeDefinition {
     strictProps: ResearchBrief.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ResearchBrief';
-    description: 'A LangGraph-generated research artifact containing contextual intelligence about a prospect, used to inform draft generation.';
+    description: 'A structured research artifact produced by the LangGraph research loop for a given prospect.';
     displayName: 'Research Brief';
     icon: {
       type: 'blueprint';
@@ -148,19 +169,31 @@ export interface ResearchBrief extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      outreachDrafts: $ObjectMetadata.Link<OutreachDraft, true>;
+      informedDrafts: $ObjectMetadata.Link<OutreachDraft, true>;
       prospectRecord: $ObjectMetadata.Link<ProspectRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'BriefVersion'
+       */
+      briefVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +239,27 @@ export interface ResearchBrief extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsReviewed'
+       *   display name: 'OntologyVerificationState'
        */
-      isReviewed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProspectEntityId'
+       *   display name: 'PainPointsIdentified'
        */
-      prospectEntityId: $PropertyDef<'string', 'nullable', 'single'>;
+      painPointsIdentified: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResearchDepth'
+       *   display name: 'RepositoryAnchorId'
        */
-      researchDepth: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResearchSummary'
+       */
+      researchSummary: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

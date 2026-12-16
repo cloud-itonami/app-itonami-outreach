@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ResearchBrief } from './ResearchBrief.js';
-import type { OperatorSession } from './OperatorSession.js';
 import type { CampaignSequence } from './CampaignSequence.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,25 +18,40 @@ import type {
 
 export namespace OutreachDraft {
   export type PropertyKeys =
+    | 'approvedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'draftVersion'
+    | 'draftContent'
+    | 'draftIteration'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'researchBriefEntityId'
-    | 'toneProfile'
+    | 'isApproved'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'toneRegister'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'wordCount';
+    | 'validationDigest';
 
   export interface Links {
-    readonly campaignSequence: $SingleLinkAccessor<CampaignSequence>;
-    readonly operatorSession: $SingleLinkAccessor<OperatorSession>;
+    readonly campaignDrafts: CampaignSequence.ObjectSet;
     readonly researchBrief: $SingleLinkAccessor<ResearchBrief>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ApprovedAt'
+     */
+    readonly approvedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,9 +61,15 @@ export namespace OutreachDraft {
     /**
      *   property status: active
      *
-     *   display name: 'DraftVersion'
+     *   display name: 'DraftContent'
      */
-    readonly draftVersion: $PropType['integer'] | undefined;
+    readonly draftContent: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DraftIteration'
+     */
+    readonly draftIteration: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -77,15 +97,27 @@ export namespace OutreachDraft {
     /**
      *   property status: active
      *
-     *   display name: 'ResearchBriefEntityId'
+     *   display name: 'IsApproved'
      */
-    readonly researchBriefEntityId: $PropType['string'] | undefined;
+    readonly isApproved: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ToneProfile'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly toneProfile: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ToneRegister'
+     */
+    readonly toneRegister: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -98,12 +130,6 @@ export namespace OutreachDraft {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WordCount'
-     */
-    readonly wordCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -134,7 +160,7 @@ export interface OutreachDraft extends $ObjectTypeDefinition {
     strictProps: OutreachDraft.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OutreachDraft';
-    description: 'A generated outreach message draft produced by the LangGraph draft loop, pending review and dispatch.';
+    description: 'A generated outreach message draft tied to a prospect and research brief iteration.';
     displayName: 'Outreach Draft';
     icon: {
       type: 'blueprint';
@@ -143,14 +169,13 @@ export interface OutreachDraft extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      campaignSequence: $ObjectMetadata.Link<CampaignSequence, false>;
-      operatorSession: $ObjectMetadata.Link<OperatorSession, false>;
+      campaignDrafts: $ObjectMetadata.Link<CampaignSequence, true>;
       researchBrief: $ObjectMetadata.Link<ResearchBrief, false>;
     };
     pluralDisplayName: '';
@@ -160,15 +185,33 @@ export interface OutreachDraft extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ApprovedAt'
+       */
+      approvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DraftVersion'
+       *   display name: 'DraftContent'
        */
-      draftVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      draftContent: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DraftIteration'
+       */
+      draftIteration: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +239,27 @@ export interface OutreachDraft extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ResearchBriefEntityId'
+       *   display name: 'IsApproved'
        */
-      researchBriefEntityId: $PropertyDef<'string', 'nullable', 'single'>;
+      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ToneProfile'
+       *   display name: 'OntologyVerificationState'
        */
-      toneProfile: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ToneRegister'
+       */
+      toneRegister: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,12 +272,6 @@ export interface OutreachDraft extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WordCount'
-       */
-      wordCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.OutreachDraft';
     status: 'ACTIVE';

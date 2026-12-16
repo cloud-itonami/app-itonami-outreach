@@ -11,10 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace initiateResearchLoop {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    briefVersion: {
+      displayName: 'BriefVersion';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     confidenceLevel: {
       displayName: 'ConfidenceLevel';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'double';
     };
     createdAt: {
@@ -53,20 +65,26 @@ export namespace initiateResearchLoop {
       nullable: false;
       type: 'string';
     };
-    isReviewed: {
-      displayName: 'IsReviewed';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    prospectEntityId: {
-      displayName: 'ProspectEntityId';
+    painPointsIdentified: {
+      displayName: 'PainPointsIdentified';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    researchDepth: {
-      displayName: 'ResearchDepth';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    researchSummary: {
+      displayName: 'ResearchSummary';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,10 +104,14 @@ export namespace initiateResearchLoop {
   };
 
   /**
-   * Triggers the LangGraph research pipeline to generate a new research brief for a given prospect.
+   * Triggers the LangGraph research loop to generate or regenerate a research brief for a prospect.
    */
   export interface Params {
-    readonly confidenceLevel: ActionParam.PrimitiveType<'double'>;
+    readonly briefVersion: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly confidenceLevel?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +125,13 @@ export namespace initiateResearchLoop {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isReviewed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly prospectEntityId: ActionParam.PrimitiveType<'string'>;
+    readonly painPointsIdentified: ActionParam.PrimitiveType<'string'>;
 
-    readonly researchDepth: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly researchSummary: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace initiateResearchLoop {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers the LangGraph research pipeline to generate a new research brief for a given prospect.
+     * Triggers the LangGraph research loop to generate or regenerate a research brief for a prospect.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateResearchLoop.Params,
@@ -132,29 +156,32 @@ export namespace initiateResearchLoop {
 }
 
 /**
- * Triggers the LangGraph research pipeline to generate a new research brief for a given prospect.
+ * Triggers the LangGraph research loop to generate or regenerate a research brief for a prospect.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} confidenceLevel
+ * @param {ActionParam.PrimitiveType<"integer">} briefVersion
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} [confidenceLevel]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isReviewed]
- * @param {ActionParam.PrimitiveType<"string">} prospectEntityId
- * @param {ActionParam.PrimitiveType<"string">} researchDepth
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} painPointsIdentified
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} researchSummary
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface initiateResearchLoop extends ActionDefinition<initiateResearchLoop.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateResearchLoop';
-    description: 'Triggers the LangGraph research pipeline to generate a new research brief for a given prospect.';
+    description: 'Triggers the LangGraph research loop to generate or regenerate a research brief for a prospect.';
     displayName: 'Initiate Research Loop';
     modifiedEntities: {
       ResearchBrief: {

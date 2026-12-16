@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-outreach under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,25 @@ export const objProspectRecord = defineObject({
   apiName: "ProspectRecord",
   displayName: "Prospect Record",
   pluralDisplayName: "Prospect Records",
-  description: "A target entity for outreach engagement, representing a potential business relationship tracked through the research pipeline.",
+  description: "A single prospect entity tracked through the outreach pipeline, enriched by research loops.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    organizationName: str(),
-    industrySector: str(),
+    companyName: str(),
+    industryVertical: str(),
+    contactEmail: str(),
     engagementScore: dbl(),
-    lastContactedAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastResearchTimestamp: ts(),
+    isQualified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,21 +156,24 @@ export const objResearchBrief = defineObject({
   apiName: "ResearchBrief",
   displayName: "Research Brief",
   pluralDisplayName: "Research Briefs",
-  description: "A LangGraph-generated research artifact containing contextual intelligence about a prospect, used to inform draft generation.",
+  description: "A structured research artifact produced by the LangGraph research loop for a given prospect.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    prospectEntityId: str(),
-    researchDepth: str(),
+    briefVersion: int(),
+    researchSummary: str(),
+    painPointsIdentified: str(),
     confidenceLevel: dbl(),
     generatedAt: ts(),
-    isReviewed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,20 +183,24 @@ export const objOutreachDraft = defineObject({
   apiName: "OutreachDraft",
   displayName: "Outreach Draft",
   pluralDisplayName: "Outreach Drafts",
-  description: "A generated outreach message draft produced by the LangGraph draft loop, pending review and dispatch.",
+  description: "A generated outreach message draft tied to a prospect and research brief iteration.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    researchBriefEntityId: str(),
-    draftVersion: int(),
-    toneProfile: str(),
-    wordCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    draftIteration: int(),
+    draftContent: str(),
+    toneRegister: str(),
+    isApproved: bool(),
+    approvedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -155,21 +210,24 @@ export const objCampaignSequence = defineObject({
   apiName: "CampaignSequence",
   displayName: "Campaign Sequence",
   pluralDisplayName: "Campaign Sequences",
-  description: "An orchestrated multi-step outreach campaign that chains research, drafting, and dispatch actions across prospect cohorts.",
+  description: "A multi-step outreach campaign sequence that orchestrates draft delivery across prospects.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    campaignName: str(),
+    sequenceName: str(),
     stepCount: int(),
-    completionRate: dbl(),
-    startedAt: ts(),
+    currentStep: int(),
     isPaused: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    launchedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,21 +237,23 @@ export const objOperatorSession = defineObject({
   apiName: "OperatorSession",
   displayName: "Operator Session",
   pluralDisplayName: "Operator Sessions",
-  description: "A human operator's working session within the outreach appview, tracking actions taken and artifacts reviewed.",
+  description: "A session record capturing operator interactions and governance decisions within the outreach system.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    operatorHandle: str(),
-    sessionDurationMinutes: int(),
-    artifactsReviewed: int(),
-    startedAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    operatorId: str(),
+    sessionStartedAt: ts(),
+    sessionEndedAt: ts(),
+    actionsPerformed: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -222,14 +282,14 @@ export const linkProspectHasResearchBrief = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkResearchBriefYieldsDraft = defineLink({
-  apiName: "researchBriefYieldsDraft",
+export const linkResearchBriefInformsDraft = defineLink({
+  apiName: "researchBriefInformsDraft",
   one: {
     object: objResearchBrief,
     metadata: {
-      apiName: "outreachDrafts",
-      displayName: "outreachDrafts",
-      pluralDisplayName: "outreachDrafts",
+      apiName: "informedDrafts",
+      displayName: "informedDrafts",
+      pluralDisplayName: "informedDrafts",
       visibility: "NORMAL",
     },
   },
@@ -245,19 +305,19 @@ export const linkResearchBriefYieldsDraft = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCampaignCoversProspect = defineLink({
-  apiName: "campaignCoversProspect",
+export const linkOutreachDraftInCampaign = defineLink({
+  apiName: "outreachDraftInCampaign",
   one: {
-    object: objCampaignSequence,
+    object: objOutreachDraft,
     metadata: {
-      apiName: "prospectRecords",
-      displayName: "prospectRecords",
-      pluralDisplayName: "prospectRecords",
+      apiName: "campaignDrafts",
+      displayName: "campaignDrafts",
+      pluralDisplayName: "campaignDrafts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objProspectRecord,
+    object: objCampaignSequence,
     metadata: {
       apiName: "campaignSequence",
       displayName: "campaignSequence",
@@ -268,19 +328,19 @@ export const linkCampaignCoversProspect = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkOperatorReviewedDraft = defineLink({
-  apiName: "operatorReviewedDraft",
+export const linkOperatorSessionOverseesCampaign = defineLink({
+  apiName: "operatorSessionOverseesCampaign",
   one: {
     object: objOperatorSession,
     metadata: {
-      apiName: "reviewedDrafts",
-      displayName: "reviewedDrafts",
-      pluralDisplayName: "reviewedDrafts",
+      apiName: "overseenCampaigns",
+      displayName: "overseenCampaigns",
+      pluralDisplayName: "overseenCampaigns",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objOutreachDraft,
+    object: objCampaignSequence,
     metadata: {
       apiName: "operatorSession",
       displayName: "operatorSession",
@@ -291,40 +351,86 @@ export const linkOperatorReviewedDraft = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCampaignOrchestratesDrafts = defineLink({
-  apiName: "campaignOrchestratesDrafts",
+export const linkProspectRecordInCampaign = defineLink({
+  apiName: "prospectRecordInCampaign",
   one: {
-    object: objCampaignSequence,
+    object: objProspectRecord,
     metadata: {
-      apiName: "orchestratedDrafts",
-      displayName: "orchestratedDrafts",
-      pluralDisplayName: "orchestratedDrafts",
+      apiName: "campaignProspects",
+      displayName: "campaignProspects",
+      pluralDisplayName: "campaignProspects",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objOutreachDraft,
+    object: objCampaignSequence,
     metadata: {
-      apiName: "campaignSequence",
-      displayName: "campaignSequence",
-      pluralDisplayName: "campaignSequence",
+      apiName: "campaignSequenceRef5",
+      displayName: "campaignSequenceRef5",
+      pluralDisplayName: "campaignSequenceRef5",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "outreachAutomationToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "outreachAutomationGovernedRecords",
+      displayName: "outreachAutomationGovernedRecords",
+      pluralDisplayName: "outreachAutomationGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProspectRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "outreachAutomationToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "outreachAutomationDomainItems",
+      displayName: "outreachAutomationDomainItems",
+      pluralDisplayName: "outreachAutomationDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProspectRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionInitiateResearchLoop = defineCreateObjectAction({
   objectType: objResearchBrief,
   apiName: "initiate-research-loop",
   displayName: "Initiate Research Loop",
-  description: "Triggers the LangGraph research pipeline to generate a new research brief for a given prospect.",
+  description: "Triggers the LangGraph research loop to generate or regenerate a research brief for a prospect.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    prospectEntityId: reqStr(),
-    researchDepth: reqStr(),
-    confidenceLevel: reqDbl(),
+    briefVersion: reqInt(),
+    researchSummary: reqStr(),
+    painPointsIdentified: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -337,13 +443,13 @@ export const actionGenerateDraftIteration = defineCreateObjectAction({
   objectType: objOutreachDraft,
   apiName: "generate-draft-iteration",
   displayName: "Generate Draft Iteration",
-  description: "Produces a new draft version from the most recent research brief, incrementing the draft version counter.",
+  description: "Produces a new draft iteration based on the latest research brief for a prospect.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    researchBriefEntityId: reqStr(),
-    draftVersion: reqInt(),
-    toneProfile: reqStr(),
+    draftIteration: reqInt(),
+    draftContent: reqStr(),
+    toneRegister: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -356,13 +462,13 @@ export const actionApproveOutreachDraft = defineCreateObjectAction({
   objectType: objOutreachDraft,
   apiName: "approve-outreach-draft",
   displayName: "Approve Outreach Draft",
-  description: "Marks a draft as approved for dispatch by a human operator, recording approval metadata.",
+  description: "Approves a draft for sending, binding the validation digest to execution mode.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    researchBriefEntityId: reqStr(),
-    draftVersion: reqInt(),
-    toneProfile: reqStr(),
+    draftIteration: reqInt(),
+    draftContent: reqStr(),
+    toneRegister: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -375,13 +481,13 @@ export const actionLaunchCampaignSequence = defineCreateObjectAction({
   objectType: objCampaignSequence,
   apiName: "launch-campaign-sequence",
   displayName: "Launch Campaign Sequence",
-  description: "Initiates a new campaign sequence, linking it to a cohort of prospect records and enabling the research-to-draft loop.",
+  description: "Launches an approved campaign sequence, transitioning it from draft to active state.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    campaignName: reqStr(),
+    sequenceName: reqStr(),
     stepCount: reqInt(),
-    completionRate: reqDbl(),
+    currentStep: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -394,13 +500,13 @@ export const actionPauseCampaignSequence = defineCreateObjectAction({
   objectType: objCampaignSequence,
   apiName: "pause-campaign-sequence",
   displayName: "Pause Campaign Sequence",
-  description: "Suspends an active campaign sequence, halting further research and draft generation steps.",
+  description: "Pauses an active campaign sequence, halting further draft delivery until resumed.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    campaignName: reqStr(),
+    sequenceName: reqStr(),
     stepCount: reqInt(),
-    completionRate: reqDbl(),
+    currentStep: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

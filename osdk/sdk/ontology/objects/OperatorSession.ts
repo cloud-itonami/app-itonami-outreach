@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { OutreachDraft } from './OutreachDraft.js';
+import type { CampaignSequence } from './CampaignSequence.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,38 @@ import type {
 
 export namespace OperatorSession {
   export type PropertyKeys =
-    | 'artifactsReviewed'
+    | 'actionsPerformed'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'operatorHandle'
-    | 'sessionDurationMinutes'
-    | 'startedAt'
+    | 'ontologyVerificationState'
+    | 'operatorId'
+    | 'repositoryAnchorId'
+    | 'sessionEndedAt'
+    | 'sessionStartedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly reviewedDrafts: OutreachDraft.ObjectSet;
+    readonly overseenCampaigns: CampaignSequence.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactsReviewed'
+     *   display name: 'ActionsPerformed'
      */
-    readonly artifactsReviewed: $PropType['integer'] | undefined;
+    readonly actionsPerformed: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +82,33 @@ export namespace OperatorSession {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperatorHandle'
+     *   display name: 'OperatorId'
      */
-    readonly operatorHandle: $PropType['string'] | undefined;
+    readonly operatorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SessionDurationMinutes'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sessionDurationMinutes: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'SessionEndedAt'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly sessionEndedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionStartedAt'
+     */
+    readonly sessionStartedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface OperatorSession extends $ObjectTypeDefinition {
     strictProps: OperatorSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OperatorSession';
-    description: "A human operator's working session within the outreach appview, tracking actions taken and artifacts reviewed.";
+    description: 'A session record capturing operator interactions and governance decisions within the outreach system.';
     displayName: 'Operator Session';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface OperatorSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      reviewedDrafts: $ObjectMetadata.Link<OutreachDraft, true>;
+      overseenCampaigns: $ObjectMetadata.Link<CampaignSequence, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +175,15 @@ export interface OperatorSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactsReviewed'
+       *   display name: 'ActionsPerformed'
        */
-      artifactsReviewed: $PropertyDef<'integer', 'nullable', 'single'>;
+      actionsPerformed: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +217,33 @@ export interface OperatorSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperatorHandle'
+       *   display name: 'OperatorId'
        */
-      operatorHandle: $PropertyDef<'string', 'nullable', 'single'>;
+      operatorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SessionDurationMinutes'
+       *   display name: 'RepositoryAnchorId'
        */
-      sessionDurationMinutes: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'SessionEndedAt'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      sessionEndedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionStartedAt'
+       */
+      sessionStartedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

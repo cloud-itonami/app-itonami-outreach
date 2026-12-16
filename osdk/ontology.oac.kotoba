@@ -6,103 +6,122 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-outreach")
   (:iri-base "https://itonami.cloud/ns/outreach-automation#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :outreach-automation/ProspectRecord
     (:extends [:kotoba/Resource])
-    (:implements [:outreach-automation/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :outreach-automation/entityId)
-    (:required [:outreach-automation/entityId :outreach-automation/organizationName :outreach-automation/industrySector :outreach-automation/engagementScore :outreach-automation/lastContactedAt :outreach-automation/isActive])
-    (:invariant "A prospect cannot transition to 'active' outreach without at least one approved outreach draft linked via researchBriefYieldsDraft.")
-    (:meaning "Tracks the lifecycle state of a prospect from initial identification through active outreach to resolved or archived status."))
+    (:required [:outreach-automation/entityId :outreach-automation/companyName :outreach-automation/industryVertical :outreach-automation/contactEmail :outreach-automation/engagementScore :outreach-automation/lastResearchTimestamp :outreach-automation/isQualified])
+    (:invariant "isQualified must be true before initiate-research-loop can target the associated ProspectRecord.")
+    (:meaning "Invariant gate ensuring a prospect must pass qualification before entering the research loop."))
 
   (class :outreach-automation/ResearchBrief
     (:extends [:kotoba/Resource])
-    (:implements [:outreach-automation/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :outreach-automation/entityId)
-    (:required [:outreach-automation/entityId :outreach-automation/prospectEntityId :outreach-automation/researchDepth :outreach-automation/confidenceLevel :outreach-automation/generatedAt :outreach-automation/isReviewed])
-    (:invariant "Every OutreachDraft must reference a ResearchBrief with confidenceLevel >= 0.7 before generation is permitted.")
-    (:meaning "Encapsulates the LangGraph research-to-draft cycle, ensuring each draft iteration is grounded in a reviewed research brief."))
+    (:required [:outreach-automation/entityId :outreach-automation/briefVersion :outreach-automation/researchSummary :outreach-automation/painPointsIdentified :outreach-automation/confidenceLevel :outreach-automation/generatedAt])
+    (:invariant "validationDigest must match the digest computed at approve-outreach-draft time; executionMode is locked after approval.")
+    (:meaning "Governance invariant binding the validation digest to the execution mode at approval time."))
 
   (class :outreach-automation/OutreachDraft
     (:extends [:kotoba/Resource])
-    (:implements [:outreach-automation/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :outreach-automation/entityId)
-    (:required [:outreach-automation/entityId :outreach-automation/researchBriefEntityId :outreach-automation/draftVersion :outreach-automation/toneProfile :outreach-automation/wordCount])
-    (:invariant "A CampaignSequence cannot include more than 500 ProspectRecords in a single step without requiring operator approval.")
-    (:meaning "Governs the sequencing and pacing of multi-step outreach campaigns across prospect cohorts."))
+    (:required [:outreach-automation/entityId :outreach-automation/draftIteration :outreach-automation/draftContent :outreach-automation/toneRegister :outreach-automation/isApproved :outreach-automation/approvedAt])
+    (:invariant "No outreach draft may be delivered while the associated CampaignSequence has isPaused equal to true.")
+    (:meaning "Invariant preventing draft delivery when the campaign sequence is paused."))
 
   (class :outreach-automation/CampaignSequence
     (:extends [:kotoba/Resource])
-    (:implements [:outreach-automation/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :outreach-automation/entityId)
-    (:required [:outreach-automation/entityId :outreach-automation/campaignName :outreach-automation/stepCount :outreach-automation/completionRate :outreach-automation/startedAt :outreach-automation/isPaused])
-    (:invariant "No OutreachDraft may be dispatched without at least one OperatorSession recording an approval action.")
-    (:meaning "Ensures human oversight of automated outreach artifacts through session-scoped review and approval workflows."))
+    (:required [:outreach-automation/entityId :outreach-automation/sequenceName :outreach-automation/stepCount :outreach-automation/currentStep :outreach-automation/isPaused :outreach-automation/launchedAt])
+    (:invariant "egressPermitted on OperatorSession must be true before any CampaignSequence in VALIDATE_AND_EXECUTE mode may dispatch external communication")
+    (:meaning "ADR-2608130100 compliance invariant ensuring egress is only permitted when the operator session authorizes it."))
 
   (class :outreach-automation/OperatorSession
     (:extends [:kotoba/Resource])
-    (:implements [:outreach-automation/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :outreach-automation/entityId)
-    (:required [:outreach-automation/entityId :outreach-automation/operatorHandle :outreach-automation/sessionDurationMinutes :outreach-automation/artifactsReviewed :outreach-automation/startedAt :outreach-automation/isActive])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A human operator's working session within the outreach appview, tracking actions taken and artifacts reviewed."))
+    (:required [:outreach-automation/entityId :outreach-automation/operatorId :outreach-automation/sessionStartedAt :outreach-automation/sessionEndedAt :outreach-automation/actionsPerformed])
+    (:invariant "The ResearchBrief used by generate-draft-iteration must have a generatedAt timestamp within 24 hours of the action invocation.")
+    (:meaning "Invariant ensuring drafts are only generated from research briefs within a freshness window."))
 
   (relation :outreach-automation/prospectHasResearchBrief
     (:from :outreach-automation/ProspectRecord)
     (:to :outreach-automation/ResearchBrief)
     (:foreign-key :outreach-automation/entityId))
 
-  (relation :outreach-automation/researchBriefYieldsDraft
+  (relation :outreach-automation/researchBriefInformsDraft
     (:from :outreach-automation/ResearchBrief)
     (:to :outreach-automation/OutreachDraft)
     (:foreign-key :outreach-automation/entityId))
 
-  (relation :outreach-automation/campaignCoversProspect
-    (:from :outreach-automation/CampaignSequence)
-    (:to :outreach-automation/ProspectRecord)
+  (relation :outreach-automation/outreachDraftInCampaign
+    (:from :outreach-automation/OutreachDraft)
+    (:to :outreach-automation/CampaignSequence)
     (:foreign-key :outreach-automation/entityId))
 
-  (relation :outreach-automation/operatorReviewedDraft
+  (relation :outreach-automation/operatorSessionOverseesCampaign
     (:from :outreach-automation/OperatorSession)
-    (:to :outreach-automation/OutreachDraft)
+    (:to :outreach-automation/CampaignSequence)
     (:foreign-key :outreach-automation/entityId))
 
-  (relation :outreach-automation/campaignOrchestratesDrafts
-    (:from :outreach-automation/CampaignSequence)
-    (:to :outreach-automation/OutreachDraft)
+  (relation :outreach-automation/prospectRecordInCampaign
+    (:from :outreach-automation/ProspectRecord)
+    (:to :outreach-automation/CampaignSequence)
     (:foreign-key :outreach-automation/entityId))
+
+  (cross-relation :outreach-automation/outreachAutomationToRepositoryAnchor
+    (:from :outreach-automation/ProspectRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :outreach-automation/repositoryAnchorId))
+
+  (cross-relation :outreach-automation/outreachAutomationToCanonicalParent
+    (:from :outreach-automation/ProspectRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :outreach-automation/canonicalTargetId))
 
   (action :outreach-automation/initiate-research-loop
     (:target :outreach-automation/ResearchBrief)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Triggers the LangGraph research pipeline to generate a new research brief for a given prospect."))
+    (:meaning "Triggers the LangGraph research loop to generate or regenerate a research brief for a prospect."))
 
   (action :outreach-automation/generate-draft-iteration
     (:target :outreach-automation/OutreachDraft)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Produces a new draft version from the most recent research brief, incrementing the draft version counter."))
+    (:meaning "Produces a new draft iteration based on the latest research brief for a prospect."))
 
   (action :outreach-automation/approve-outreach-draft
     (:target :outreach-automation/OutreachDraft)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a draft as approved for dispatch by a human operator, recording approval metadata."))
+    (:meaning "Approves a draft for sending, binding the validation digest to execution mode."))
 
   (action :outreach-automation/launch-campaign-sequence
     (:target :outreach-automation/CampaignSequence)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a new campaign sequence, linking it to a cohort of prospect records and enabling the research-to-draft loop."))
+    (:meaning "Launches an approved campaign sequence, transitioning it from draft to active state."))
 
   (action :outreach-automation/pause-campaign-sequence
     (:target :outreach-automation/CampaignSequence)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Suspends an active campaign sequence, halting further research and draft generation steps."))
+    (:meaning "Pauses an active campaign sequence, halting further draft delivery until resumed."))
 
 )
