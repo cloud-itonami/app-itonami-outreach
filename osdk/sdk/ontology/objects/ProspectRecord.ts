@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ResearchBrief } from './ResearchBrief.js';
 import type { CampaignSequence } from './CampaignSequence.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +20,49 @@ import type {
 
 export namespace ProspectRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'companyName'
+    | 'contactEmail'
     | 'createdAt'
     | 'egressPermitted'
     | 'engagementScore'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'industrySector'
-    | 'isActive'
-    | 'lastContactedAt'
-    | 'organizationName'
+    | 'industryVertical'
+    | 'isQualified'
+    | 'lastResearchTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly campaignSequence: $SingleLinkAccessor<CampaignSequence>;
+    readonly campaignProspects: CampaignSequence.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly researchBriefs: ResearchBrief.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompanyName'
+     */
+    readonly companyName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContactEmail'
+     */
+    readonly contactEmail: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +102,33 @@ export namespace ProspectRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IndustrySector'
+     *   display name: 'IndustryVertical'
      */
-    readonly industrySector: $PropType['string'] | undefined;
+    readonly industryVertical: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsQualified'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isQualified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastContactedAt'
+     *   display name: 'LastResearchTimestamp'
      */
-    readonly lastContactedAt: $PropType['timestamp'] | undefined;
+    readonly lastResearchTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrganizationName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly organizationName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +171,7 @@ export interface ProspectRecord extends $ObjectTypeDefinition {
     strictProps: ProspectRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProspectRecord';
-    description: 'A target entity for outreach engagement, representing a potential business relationship tracked through the research pipeline.';
+    description: 'A single prospect entity tracked through the outreach pipeline, enriched by research loops.';
     displayName: 'Prospect Record';
     icon: {
       type: 'blueprint';
@@ -148,19 +180,39 @@ export interface ProspectRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      campaignSequence: $ObjectMetadata.Link<CampaignSequence, false>;
+      campaignProspects: $ObjectMetadata.Link<CampaignSequence, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       researchBriefs: $ObjectMetadata.Link<ResearchBrief, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompanyName'
+       */
+      companyName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContactEmail'
+       */
+      contactEmail: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +252,33 @@ export interface ProspectRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IndustrySector'
+       *   display name: 'IndustryVertical'
        */
-      industrySector: $PropertyDef<'string', 'nullable', 'single'>;
+      industryVertical: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsQualified'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isQualified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastContactedAt'
+       *   display name: 'LastResearchTimestamp'
        */
-      lastContactedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastResearchTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrganizationName'
+       *   display name: 'OntologyVerificationState'
        */
-      organizationName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

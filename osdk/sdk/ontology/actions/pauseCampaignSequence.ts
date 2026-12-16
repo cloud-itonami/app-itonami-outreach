@@ -11,23 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace pauseCampaignSequence {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    campaignName: {
-      displayName: 'CampaignName';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
-    };
-    completionRate: {
-      displayName: 'CompletionRate';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    currentStep: {
+      displayName: 'CurrentStep';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,11 +59,29 @@ export namespace pauseCampaignSequence {
       nullable: true;
       type: 'boolean';
     };
-    startedAt: {
-      displayName: 'StartedAt';
+    launchedAt: {
+      displayName: 'LaunchedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sequenceName: {
+      displayName: 'SequenceName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     stepCount: {
       displayName: 'StepCount';
@@ -86,14 +104,14 @@ export namespace pauseCampaignSequence {
   };
 
   /**
-   * Suspends an active campaign sequence, halting further research and draft generation steps.
+   * Pauses an active campaign sequence, halting further draft delivery until resumed.
    */
   export interface Params {
-    readonly campaignName: ActionParam.PrimitiveType<'string'>;
-
-    readonly completionRate: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly currentStep: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,7 +123,13 @@ export namespace pauseCampaignSequence {
 
     readonly isPaused?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly launchedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sequenceName: ActionParam.PrimitiveType<'string'>;
 
     readonly stepCount: ActionParam.PrimitiveType<'integer'>;
 
@@ -117,7 +141,7 @@ export namespace pauseCampaignSequence {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Suspends an active campaign sequence, halting further research and draft generation steps.
+     * Pauses an active campaign sequence, halting further draft delivery until resumed.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: pauseCampaignSequence.Params,
@@ -132,21 +156,24 @@ export namespace pauseCampaignSequence {
 }
 
 /**
- * Suspends an active campaign sequence, halting further research and draft generation steps.
+ * Pauses an active campaign sequence, halting further draft delivery until resumed.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} campaignName
- * @param {ActionParam.PrimitiveType<"double">} completionRate
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"integer">} currentStep
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isPaused]
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [launchedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sequenceName
  * @param {ActionParam.PrimitiveType<"integer">} stepCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace pauseCampaignSequence {
 export interface pauseCampaignSequence extends ActionDefinition<pauseCampaignSequence.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'pauseCampaignSequence';
-    description: 'Suspends an active campaign sequence, halting further research and draft generation steps.';
+    description: 'Pauses an active campaign sequence, halting further draft delivery until resumed.';
     displayName: 'Pause Campaign Sequence';
     modifiedEntities: {
       CampaignSequence: {

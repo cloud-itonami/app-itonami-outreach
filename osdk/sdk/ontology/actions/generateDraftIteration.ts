@@ -11,14 +11,32 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateDraftIteration {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    approvedAt: {
+      displayName: 'ApprovedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    draftVersion: {
-      displayName: 'DraftVersion';
+    draftContent: {
+      displayName: 'DraftContent';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    draftIteration: {
+      displayName: 'DraftIteration';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -47,14 +65,26 @@ export namespace generateDraftIteration {
       nullable: false;
       type: 'string';
     };
-    researchBriefEntityId: {
-      displayName: 'ResearchBriefEntityId';
+    isApproved: {
+      displayName: 'IsApproved';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    toneProfile: {
-      displayName: 'ToneProfile';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    toneRegister: {
+      displayName: 'ToneRegister';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -71,21 +101,21 @@ export namespace generateDraftIteration {
       nullable: false;
       type: 'string';
     };
-    wordCount: {
-      displayName: 'WordCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
   };
 
   /**
-   * Produces a new draft version from the most recent research brief, incrementing the draft version counter.
+   * Produces a new draft iteration based on the latest research brief for a prospect.
    */
   export interface Params {
+    readonly approvedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly draftVersion: ActionParam.PrimitiveType<'integer'>;
+    readonly draftContent: ActionParam.PrimitiveType<'string'>;
+
+    readonly draftIteration: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -95,21 +125,23 @@ export namespace generateDraftIteration {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly researchBriefEntityId: ActionParam.PrimitiveType<'string'>;
+    readonly isApproved?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly toneProfile: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly toneRegister: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly wordCount?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Produces a new draft version from the most recent research brief, incrementing the draft version counter.
+     * Produces a new draft iteration based on the latest research brief for a prospect.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateDraftIteration.Params,
@@ -124,28 +156,32 @@ export namespace generateDraftIteration {
 }
 
 /**
- * Produces a new draft version from the most recent research brief, incrementing the draft version counter.
+ * Produces a new draft iteration based on the latest research brief for a prospect.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} [approvedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} draftVersion
+ * @param {ActionParam.PrimitiveType<"string">} draftContent
+ * @param {ActionParam.PrimitiveType<"integer">} draftIteration
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} researchBriefEntityId
- * @param {ActionParam.PrimitiveType<"string">} toneProfile
+ * @param {ActionParam.PrimitiveType<"boolean">} [isApproved]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} toneRegister
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} [wordCount]
  */
 export interface generateDraftIteration extends ActionDefinition<generateDraftIteration.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateDraftIteration';
-    description: 'Produces a new draft version from the most recent research brief, incrementing the draft version counter.';
+    description: 'Produces a new draft iteration based on the latest research brief for a prospect.';
     displayName: 'Generate Draft Iteration';
     modifiedEntities: {
       OutreachDraft: {

@@ -1,8 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProspectRecord } from './ProspectRecord.js';
 import type { OutreachDraft } from './OutreachDraft.js';
+import type { OperatorSession } from './OperatorSession.js';
+import type { ProspectRecord } from './ProspectRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,43 +19,47 @@ import type {
 
 export namespace CampaignSequence {
   export type PropertyKeys =
-    | 'campaignName'
-    | 'completionRate'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'currentStep'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isPaused'
-    | 'startedAt'
+    | 'launchedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sequenceName'
     | 'stepCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly orchestratedDrafts: OutreachDraft.ObjectSet;
-    readonly prospectRecords: ProspectRecord.ObjectSet;
+    readonly campaignSequence: $SingleLinkAccessor<OutreachDraft>;
+    readonly campaignSequenceRef5: $SingleLinkAccessor<ProspectRecord>;
+    readonly operatorSession: $SingleLinkAccessor<OperatorSession>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CampaignName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly campaignName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CompletionRate'
-     */
-    readonly completionRate: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CurrentStep'
+     */
+    readonly currentStep: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -88,9 +93,27 @@ export namespace CampaignSequence {
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'LaunchedAt'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly launchedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SequenceName'
+     */
+    readonly sequenceName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +162,7 @@ export interface CampaignSequence extends $ObjectTypeDefinition {
     strictProps: CampaignSequence.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CampaignSequence';
-    description: 'An orchestrated multi-step outreach campaign that chains research, drafting, and dispatch actions across prospect cohorts.';
+    description: 'A multi-step outreach campaign sequence that orchestrates draft delivery across prospects.';
     displayName: 'Campaign Sequence';
     icon: {
       type: 'blueprint';
@@ -148,14 +171,15 @@ export interface CampaignSequence extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      orchestratedDrafts: $ObjectMetadata.Link<OutreachDraft, true>;
-      prospectRecords: $ObjectMetadata.Link<ProspectRecord, true>;
+      campaignSequence: $ObjectMetadata.Link<OutreachDraft, false>;
+      campaignSequenceRef5: $ObjectMetadata.Link<ProspectRecord, false>;
+      operatorSession: $ObjectMetadata.Link<OperatorSession, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,21 +188,21 @@ export interface CampaignSequence extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CampaignName'
+       *   display name: 'CanonicalTargetId'
        */
-      campaignName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CompletionRate'
-       */
-      completionRate: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CurrentStep'
+       */
+      currentStep: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,9 +236,27 @@ export interface CampaignSequence extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'LaunchedAt'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      launchedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SequenceName'
+       */
+      sequenceName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -2,9 +2,31 @@ export const REPO_FULL_NAME = "cloud-itonami/app-itonami-outreach" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-outreach-v1" as const;
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.outreachautomation" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiOutreach" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Etzhayyim Sales Outreach Automation" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for managing LangGraph-driven research-to-draft outreach loops, prospect engagement, and campaign orchestration across the Itonami outreach platform." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Itonami Outreach Automation" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for a LangGraph-driven sales outreach pipeline that manages prospect research, draft generation, campaign sequencing, and operator governance." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "outreachAutomationToRepositoryAnchor",
+    "fromObject": "ProspectRecord",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "outreachAutomationToCanonicalParent",
+    "fromObject": "ProspectRecord",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 3 as const;
 export const SDK_PACKAGE_NAME = "@itonami/outreach-automation-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
